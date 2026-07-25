@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Рабочие встречи как система: принципы эффективности и готовые фреймворки</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* БУКВИЦА BRAND STYLES v4.0 */
+        :root {
+            color-scheme: light;
+            /* Palette */
+            --dark: #101827;       /* Заголовки */
+            --grey: #6B7280;       /* Текст */
+            --pink: #FA2F6B;       /* Акцент 1 */
+            --blue: #2463EB;       /* Акцент 2 */
+            --sky: #6AC2EA;        /* Доп. акцент */
+            --bg-body: #F9FAFB;    /* Фон */
+            --bg-card: #FFFFFF;    /* Плашки */
+
+            /* Backgrounds for boxes */
+            --bg-blue-muted: #C9D7F5;
+            --bg-pink-muted: #F9CCDB;
+
+            /* Styles */
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-body);
+            color: var(--grey);
+            line-height: 1.65;
+            padding: 24px 16px;
+            font-weight: 400;
+        }
+
+        strong { color: var(--dark); font-weight: 700; }
+
+        .container { max-width: 760px; margin: 0 auto; }
+
+        /* HEADER */
+        .header {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow);
+            border-top: 6px solid var(--blue);
+            text-align: center;
+        }
+        .header-pre { color: var(--sky); text-transform: uppercase; font-size: 13px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px; }
+        .header-title { font-size: 32px; line-height: 1.2; color: var(--dark); font-weight: 700; margin-bottom: 16px; }
+        .header-sub { font-size: 18px; color: var(--grey); font-weight: 400; }
+
+        .tags { display: flex; justify-content: center; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+        .tag { background: #EEF4FF; color: var(--blue); padding: 4px 12px; border-radius: 100px; font-size: 13px; font-weight: 500; }
+
+        /* SECTIONS */
+        .section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+        .section:hover { transform: translateY(-2px); }
+
+        .section-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid transparent;
+        }
+        .section.collapsed .section-header { border-bottom: none; }
+
+        .section-icon {
+            width: 44px; height: 44px;
+            background: #EEF4FF;
+            color: var(--dark);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+
+        .section-title { font-size: 20px; font-weight: 700; color: var(--dark); flex: 1; margin: 0; }
+        .section-toggle {
+            width: 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--grey);
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .section.collapsed .section-toggle { transform: rotate(-90deg); }
+
+        .section-content {
+            padding: 0 24px 32px 24px;
+            color: var(--grey);
+            font-size: 16px;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .section.collapsed .section-content { max-height: 0 !important; padding-bottom: 0; }
+
+        /* CONTENT BLOCKS */
+        p { margin-bottom: 16px; }
+        ul, ol { margin-bottom: 24px; padding-left: 24px; }
+        li { margin-bottom: 8px; }
+
+        /* The "Pink" Box - предупреждения, ошибки, важное */
+        .box-pink {
+            background: var(--bg-pink-muted);
+            padding: 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            border-left: 4px solid var(--pink);
+        }
+        .box-pink h4 { color: var(--dark); margin: 0 0 8px 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .box-pink h4::before { content: '⚡'; }
+        .box-pink p:last-child { margin-bottom: 0; }
+
+        /* The "Blue" Box - инсайты, кейсы, приёмы */
+        .box-blue {
+            background: var(--bg-blue-muted);
+            padding: 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            border-left: 4px solid var(--blue);
+        }
+        .box-blue h4 { color: var(--dark); margin: 0 0 8px 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+        .box-blue h4::before { content: '💎'; }
+        .box-blue p:last-child { margin-bottom: 0; }
+
+        /* Quote */
+        .quote {
+            font-size: 18px;
+            font-style: italic;
+            color: var(--dark);
+            border-left: 4px solid var(--sky);
+            padding-left: 20px;
+            margin: 32px 0;
+        }
+        .quote-author { font-size: 14px; color: var(--grey); font-style: normal; margin-top: 8px; font-weight: 500; }
+
+        /* Stats Grid */
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 24px 0; }
+        .stat-card { background: var(--bg-body); border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #E5E7EB; }
+        .stat-val { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1.1; margin-bottom: 4px; }
+        .stat-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: var(--grey); }
+
+        /* CHECKLIST */
+        .checklist {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: var(--radius);
+            margin-top: 40px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--bg-blue-muted);
+        }
+        .chk-header { flex: 1; }
+        .chk-title { font-size: 24px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+        .chk-desc { font-size: 14px; margin-bottom: 24px; }
+
+        .chk-group-title {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--pink); font-weight: 700;
+            margin: 24px 0 12px 0;
+        }
+
+        .chk-item {
+            display: flex; gap: 16px; padding: 12px 0;
+            border-bottom: 1px solid #F3F4F6; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chk-item:hover { opacity: 0.8; }
+        .chk-item:last-of-type { border-bottom: none; }
+
+        .checkbox {
+            width: 22px; height: 22px;
+            border: 2px solid var(--grey); border-radius: 6px;
+            flex-shrink: 0; margin-top: 2px; position: relative;
+            transition: all 0.2s;
+        }
+        .chk-item.checked .checkbox { background: var(--blue); border-color: var(--blue); }
+        .chk-item.checked .checkbox::after {
+            content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+        }
+        .chk-text strong { display: block; font-size: 15px; color: var(--dark); transition: color 0.2s; }
+        .chk-item.checked .chk-text strong { color: var(--grey); text-decoration: line-through; }
+        .chk-text span { font-size: 13px; color: var(--grey); }
+
+        /* Progress (добавляется скриптом) */
+        .chk-progress { margin-top: 24px; }
+        .chk-progress-track { height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden; }
+        .chk-progress-fill { width: 0%; height: 100%; background: var(--blue); transition: width 0.3s; }
+        .chk-progress-label { font-size: 13px; color: var(--grey); margin-top: 8px; text-align: right; font-weight: 500; }
+
+        /* Footer */
+        .footer { text-align: center; padding: 40px 0; margin-top: 20px; border-top: 1px solid #E5E7EB; }
+        .footer-time { background: var(--bg-card); display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--dark); border: 1px solid #E5E7EB; }
+        .footer-cta {
+            display: inline-block;
+            background: var(--blue); color: #FFFFFF;
+            font-weight: 700; font-size: 16px;
+            padding: 14px 28px; border-radius: 100px;
+            text-decoration: none;
+            margin: 8px 0 16px 0;
+            box-shadow: var(--shadow);
+            transition: background 0.2s, transform 0.2s;
+        }
+        .footer-cta:hover { background: var(--pink); transform: translateY(-1px); }
+        .footer-brand { font-size: 14px; color: var(--grey); }
+        .footer-brand a { color: var(--blue); font-weight: 700; text-decoration: none; }
+        .footer-brand a:hover { color: var(--pink); }
+
+        @media (max-width: 600px) {
+            .header { padding: 24px; text-align: left; }
+            .header-title { font-size: 24px; }
+            .tags { justify-content: flex-start; }
+            .section-header { padding: 16px; }
+            .section-icon { width: 36px; height: 36px; font-size: 18px; margin-right: 12px; }
+            .section-content { padding: 0 16px 24px 16px; }
+            .checklist { padding: 24px 16px; }
+        }
+
+        @media print {
+            body { background: #FFFFFF; padding: 0; }
+            .header, .section, .checklist { box-shadow: none; border: 1px solid #E5E7EB; }
+            .section { break-inside: avoid; }
+            .section:hover { transform: none; }
+            .section-content { max-height: none !important; padding: 0 24px 24px 24px !important; }
+            .section-toggle, .chk-progress, .footer-cta { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+<header class="header">
+  <div class="header-pre">Интерактивный конспект</div>
+  <h1 class="header-title">Рабочие встречи как система: принципы эффективности и готовые фреймворки</h1>
+  <div class="header-sub">Как проводить встречи, которые ускоряют работу, а не съедают время и ресурсы команды.</div>
+  <div class="tags"><span class="tag">#ЭффективностьВстреч</span><span class="tag">#УправлениеКомандой</span><span class="tag">#Продуктивность</span><span class="tag">#ТаймМенеджмент</span><span class="tag">#Фреймворки</span></div>
+</header>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">⚡</div>
+    <h2 class="section-title">Суть за 30 секунд</h2>
+  </div>
+  <div class="section-content">
+    <ul>
+      <li><strong>Встреча должна продвигать работу вперёд</strong>, а не быть самоцелью или поводом для следующей встречи.</li>
+      <li><strong>Эффективность встречи определяется её подготовкой</strong>: чёткая цель, заранее собранная информация и участие только нужных людей.</li>
+      <li><strong>Управляйте процессом</strong>: задавайте структуру, тайминг, паркуйте оффтоп и фиксируйте осязаемый результат прямо во время встречи.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">🎯</div>
+    <h2 class="section-title">Проводите встречи только при необходимости</h2>
+  </div>
+  <div class="section-content">
+    <p>Многие вопросы, по которым обычно назначаются встречи, можно решить <strong>асинхронно</strong>: в переписке, коротком звонке или через уведомление. Встреча нужна только тогда, когда требуется <strong>совместное обсуждение</strong> для обмена аргументами, согласования шагов, выбора решений или мозгового штурма.</p>
+    <div class="box-blue">
+      <h4>Вопросы для самопроверки</h4>
+      <p>Перед организацией встречи задайте себе: <em>«Что именно должны сделать участники одновременно?»</em> и <em>«Почему этот результат нельзя получить асинхронно?»</em> Если нет чётких ответов, встреча, скорее всего, не нужна.</p>
+    </div>
+    <div class="quote">«Отмена какой-то ненужной встречи — это тоже вполне себе хорошее, качественное управленческое действие, которое разгружает календарь и делает работу команды и всех заинтересованных более эффективной».</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">🔑</div>
+    <h2 class="section-title">Готовьтесь заранее: информация и участники</h2>
+  </div>
+  <div class="section-content">
+    <p><strong>Сбор информации:</strong> Заранее соберите все необходимые данные для обсуждения. Это предотвращает трату времени на поиск информации во время встречи и позволяет сразу перейти к сути. В противном случае, встреча может затянуться или быть перенесена.</p>
+    <div class="box-pink">
+      <h4>Риск нехватки данных</h4>
+      <p>Если информация не собрана заранее, первые 15-20 минут встречи могут уйти на её поиск, а в худшем случае — обнаружится, что данных недостаточно, и потребуется новая встреча.</p>
+    </div>
+    <p><strong>Приглашайте только нужных людей:</strong> Каждый приглашенный должен иметь чёткую роль: предоставить информацию, принять решение или отвечать за следующий шаг. Если человек нужен «на всякий случай» или «пусть послушает», его участие, скорее всего, излишне.</p>
+    <div class="box-blue">
+      <h4>Уважение к времени</h4>
+      <p>Реальное уважение к участникам проявляется в бережном отношении к их рабочему времени. Аргументированно откажите в участии, если оно неочевидно, и предоставьте необходимую информацию после встречи.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">⚙️</div>
+    <h2 class="section-title">Управляйте процессом встречи: структура и тайминг</h2>
+  </div>
+  <div class="section-content">
+    <p>Лидер встречи должен <strong>активно управлять её ходом</strong>, чтобы обсуждение было продуктивным:</p>
+    <ol>
+      <li><strong>Обозначьте цель и проблему:</strong> Чётко сформулируйте, какой конкретный вопрос нужно решить и какой ответ получить.</li>
+      <li><strong>Определите порядок обсуждения:</strong> Задайте структуру, по которой будет идти встреча (например, обмен мнениями, штурм, выбор вариантов).</li>
+      <li><strong>Установите правила и время:</strong> Проговорите ограничения по времени для каждого этапа или участника, а также правила взаимодействия (например, не перебивать).</li>
+    </ol>
+    <div class="box-blue">
+      <h4>Возвращайте к сути</h4>
+      <p>Используйте фразы вроде <em>«Это важно, но не отвечает нашей задаче»</em> или <em>«У нас осталось 10 минут, давайте придём к решению»</em>, чтобы фокусировать команду и не давать ей уходить в сторону.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">📌</div>
+    <h2 class="section-title">Парковка оффтопа и фиксация результатов</h2>
+  </div>
+  <div class="section-content">
+    <p><strong>Паркуйте оффтоп:</strong> Если в ходе обсуждения возникает важный, но не относящийся к текущей теме вопрос, «припаркуйте» его. Зафиксируйте его, но вернитесь к нему в конце встречи, чтобы решить, как его проработать дальше. Это позволяет не отвлекаться от основной цели. Иначе возникает риск, что встреча превратится в хаотичное обсуждение всего подряд.</p>
+    <div class="quote">«Вопрос важный. Сейчас он нас уводит от цели разговора, я его зафиксирую в парковке, и в конце определим следующий шаг».</div>
+    <p><strong>Достигайте осязаемых результатов:</strong> Встреча должна быть рабочим действием, которое приводит к существенным изменениям. Начинайте реализацию договорённостей прямо на встрече. Например, если решили внедрить отчёт, набросайте его структуру и ответственных. Это создаёт импульс и ощущение, что работа уже началась.</p>
+    <div class="box-pink">
+      <h4>Риск отмены договорённостей</h4>
+      <p>Если договорённости не начинают реализовываться сразу, есть риск, что они будут отменены «в кулуарах» недовольными участниками, которые не высказали возражения на встрече.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">📈</div>
+    <h2 class="section-title">Ритм встреч: заканчивайте вовремя и используйте хитрости</h2>
+  </div>
+  <div class="section-content">
+    <p><strong>Заканчивайте вовремя:</strong> Соблюдение тайминга — это такая же договоренность, как задача или срок. Если участники знают, что встреча закончится вовремя, они более сфокусированы и лаконичны. За 10 минут до конца напомните о времени, за 5 минут — подведите итоги и определите следующие шаги или назначьте продолжение.</p>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-val">10 мин</div><div class="stat-lbl">До конца — напомнить</div></div>
+      <div class="stat-card"><div class="stat-val">5 мин</div><div class="stat-lbl">До конца — подвести итоги</div></div>
+    </div>
+    <p><strong>Small work:</strong> Если встречи идут «стык в стык», можно выделить первые 5–10 минут на «маленькую работу» — ответы на сообщения, согласования. Это позволяет участникам закрыть мелкие хвосты и сфокусироваться на основной теме встречи, но не легализует опоздания.</p>
+    <p><strong>Неровное время:</strong> Назначайте встречи на неровное время (например, 14:05 или 14:50). Это повышает дисциплину присоединения и создаёт небольшие «окна» между встречами для переключения и перезагрузки.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">🧠</div>
+    <h2 class="section-title">Фреймворки для разных целей встреч</h2>
+  </div>
+  <div class="section-content">
+    <p>Выбор фреймворка зависит от цели встречи:</p>
+    <ul>
+      <li><strong>Генерация идей (мозговой штурм):</strong>
+        <ul>
+          <li><strong>Брейнрайтинг:</strong> Каждый пишет 3 идеи за 5 минут, передаёт лист соседу. Позволяет собрать много идей без доминирования.</li>
+          <li><strong>MindMap (Метод паука):</strong> Структурирование идей по направлениям (люди, процессы, продукты). Помогает увидеть структуру проблемы и найти неочевидные решения.</li>
+        </ul>
+        <div class="box-pink">
+          <h4>Важно при генерации идей</h4>
+          <p>Не критикуйте идеи на этапе штурма. Чем больше идей, тем лучше. Оценка — потом. Исключите из встречи тех, кто не верит в проблему, чтобы избежать саботажа.</p>
+        </div>
+      </li>
+      <li><strong>Проверка прогресса:</strong>
+        <ul>
+          <li><strong>Ежедневный синк/планерка:</strong> Что сделано вчера, что сегодня, есть ли проблемы. Подходит для активной работы.</li>
+          <li><strong>Еженедельный синк:</strong> Срез статуса задач и рисков, но реже. Фокус на «жёлтых» (нужна помощь) и «красных» (блокирующие) задачах.</li>
+        </ul>
+      </li>
+      <li><strong>Ретроспектива (извлечение уроков):</strong>
+        <ul>
+          <li><strong>Классическая:</strong> Что прошло хорошо (повторять), что плохо (улучшить). Без поиска виноватых, с фокусом на решения.</li>
+          <li><strong>Начать, прекратить, продолжить:</strong> Оценка процессов по трём критериям. Подходит для пересмотра привычек и ритуалов.</li>
+          <li><strong>Что злило, что расстраивало, что радовало:</strong> Эмоциональный подход для снятия напряжения после сложных периодов.</li>
+        </ul>
+      </li>
+      <li><strong>One-to-one:</strong> Индивидуальные встречи руководителя с сотрудником для обсуждения развития, прогресса, обратной связи.</li>
+      <li><strong>Проверка здоровья команды:</strong> Быстрый срез состояния команды по заданным параметрам (цель, обучение, удовольствие от работы). Помогает отслеживать вовлечённость и выявлять точки роста.</li>
+      <li><strong>Разрешение конфликтов:</strong>
+        <ul>
+          <li><strong>5 почему:</strong> Последовательное задавание вопроса «почему?» до выявления системной первопричины конфликта.</li>
+          <li><strong>Поочерёдное высказывание сторон:</strong> Каждая сторона излагает свою позицию, фасилитатор ищет общие цели и фиксирует совпадения/расхождения без оценки.</li>
+          <li><strong>Привлечение нейтрального фасилитатора:</strong> Если внутренние попытки не сработали, HR или другой незаинтересованный человек помогает структурировать диалог и зафиксировать договорённости.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <div class="section-icon">💡</div>
+    <h2 class="section-title">Как быть с «вялыми» участниками или игнорированием</h2>
+  </div>
+  <div class="section-content">
+    <p>Если участники встречи вялые или не вовлечены, это часто указывает на <strong>проблемы в подготовке или корневые причины</strong>:</p>
+    <ul>
+      <li><strong>Проблематизация:</strong> Перед мозговым штурмом покажите, почему проблема актуальна для каждого, как она влияет на их работу и что ожидается от их участия.</li>
+      <li><strong>Icebreaker:</strong> Начните встречу с неформального общения, чтобы наладить коннект и настроить на активное взаимодействие.</li>
+      <li><strong>Правильный состав:</strong> Убедитесь, что на встрече присутствуют только те, кому действительно важна обсуждаемая проблема.</li>
+    </ul>
+    <p>Если другая сторона игнорирует диалог или не видит смысла во встрече, это может быть связано с:</p>
+    <ul>
+      <li><strong>Отсутствием общей цели:</strong> Если у команд разные показатели или цели, важно эскалировать проблему до уровня, где есть общие руководители, или «продавать» идею встречи, показывая выгоду для другой стороны.</li>
+      <li><strong>Неясностью приоритетов:</strong> Возможно, у другой стороны есть более приоритетные задачи. Договоритесь о единых приоритетах.</li>
+    </ul>
+    <div class="box-blue">
+      <h4>Поиск первопричины</h4>
+      <p>Используйте метод «5 почему», чтобы докопаться до глубинных причин невовлечённости или игнорирования. Возможно, проблема лежит в организационных процессах или стратегических целях.</p>
+    </div>
+  </div>
+</section>
+
+<div class="checklist">
+  <div class="chk-header">
+    <div class="chk-title">🚀 Чек-лист внедрения</div>
+    <div class="chk-desc">Отмечайте выполненное — прогресс сохранится при следующем открытии файла</div>
+  </div>
+  <div class="chk-group-title">Прямо сейчас</div>
+  <div class="chk-item"><div class="chk-text"><strong>Проанализируйте ближайшую встречу</strong><span>Определите, нужна ли она вообще, или вопрос можно решить асинхронно.</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Сформулируйте чёткую цель встречи</strong><span>Что конкретно должно измениться после неё? Какое решение будет принято?</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Проверьте список участников</strong><span>Убедитесь, что каждый приглашённый необходим для достижения цели.</span></div></div>
+  <div class="chk-group-title">На этой неделе</div>
+  <div class="chk-item"><div class="chk-text"><strong>Соберите всю необходимую информацию заранее</strong><span>Подготовьте данные, чтобы избежать задержек и отвлечений на встрече.</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Установите правила и тайминг</strong><span>Начните встречу с обозначения цели, структуры обсуждения и временных ограничений.</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Примените фреймворк для вашей цели</strong><span>Выберите подходящий инструмент (брейнрайтинг, MindMap, ретроспектива) для максимальной эффективности.</span></div></div>
+  <div class="chk-group-title">На перспективу</div>
+  <div class="chk-item"><div class="chk-text"><strong>Практикуйте «парковку оффтопа»</strong><span>Фиксируйте несрочные вопросы, чтобы вернуться к ним позже, не отвлекаясь от основной темы.</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Начинайте реализацию решений прямо на встрече</strong><span>Делайте первые шаги по договорённостям, чтобы создать импульс и избежать отмены решений.</span></div></div>
+  <div class="chk-item"><div class="chk-text"><strong>Экспериментируйте с «неровным» временем начала встреч</strong><span>Попробуйте назначать встречи на 10:05 или 11:50, чтобы улучшить дисциплину и создать паузы.</span></div></div>
+</div>
+
+        <footer class="footer">
+            <div style="margin-bottom: 16px;">
+                <span class="footer-time">🎬 70 мин видео → 📖 ~8 мин чтения</span>
+            </div>
+            <a class="footer-cta" href="https://t.me/BukvitsaAI_bot?start=1541162896" target="_blank" rel="noopener">Сделать конспект своего видео →</a>
+            <div class="footer-brand">Создано в <a href="https://t.me/BukvitsaAI_bot?start=1541162896" target="_blank" rel="noopener">«Буквице»</a></div>
+        </footer>
+    </div>
+
+    <script>
+    (function () {
+        function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+        /* --- Служебные элементы: модель их не генерирует, добавляем сами --- */
+        all('.section-header').forEach(function (h) {
+            if (!h.querySelector('.section-toggle')) {
+                var t = document.createElement('div');
+                t.className = 'section-toggle';
+                t.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+                h.appendChild(t);
+            }
+        });
+        all('.chk-item').forEach(function (i) {
+            if (!i.querySelector('.checkbox')) {
+                var c = document.createElement('div');
+                c.className = 'checkbox';
+                i.insertBefore(c, i.firstChild);
+            }
+        });
+
+        var checklist = document.querySelector('.checklist');
+        var fill = null, label = null;
+        if (checklist && all('.chk-item').length) {
+            var wrap = document.createElement('div');
+            wrap.className = 'chk-progress';
+            wrap.innerHTML = '<div class="chk-progress-track"><div class="chk-progress-fill"></div></div><div class="chk-progress-label"></div>';
+            checklist.appendChild(wrap);
+            fill = wrap.querySelector('.chk-progress-fill');
+            label = wrap.querySelector('.chk-progress-label');
+        }
+
+        /* --- Сохранение прогресса чек-листа между открытиями файла --- */
+        var titleEl = document.querySelector('.header-title');
+        var KEY = 'bukvitsa:' + (titleEl ? titleEl.textContent : document.title).trim().toLowerCase().replace(/\s+/g, '-').slice(0, 80);
+
+        function updateProgress() {
+            var items = all('.chk-item');
+            var done = items.filter(function (i) { return i.classList.contains('checked'); }).length;
+            if (fill) fill.style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
+            if (label) label.textContent = done + ' из ' + items.length;
+        }
+        function saveState() {
+            try {
+                var checked = [];
+                all('.chk-item').forEach(function (it, idx) { if (it.classList.contains('checked')) checked.push(idx); });
+                localStorage.setItem(KEY, JSON.stringify(checked));
+            } catch (e) { /* приватный режим и т.п. */ }
+        }
+        try {
+            var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+            all('.chk-item').forEach(function (it, idx) { if (saved.indexOf(idx) !== -1) it.classList.add('checked'); });
+        } catch (e) { /* игнорируем повреждённые данные */ }
+        updateProgress();
+
+        /* --- Клики: делегирование, никаких onclick в разметке --- */
+        document.addEventListener('click', function (e) {
+            var target = e.target;
+            var item = target.closest ? target.closest('.chk-item') : null;
+            if (item) {
+                item.classList.toggle('checked');
+                saveState();
+                updateProgress();
+                return;
+            }
+            var head = target.closest ? target.closest('.section-header') : null;
+            if (head) {
+                var sec = head.closest('.section');
+                var content = sec.querySelector('.section-content');
+                sec.classList.toggle('collapsed');
+                if (sec.classList.contains('collapsed')) {
+                    content.style.maxHeight = '';
+                } else {
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                }
+            }
+        });
+
+        /* --- Высоты секций для анимации сворачивания --- */
+        function initHeights() {
+            all('.section:not(.collapsed) .section-content').forEach(function (el) {
+                el.style.maxHeight = el.scrollHeight + 'px';
+            });
+        }
+        window.addEventListener('load', initHeights);
+        window.addEventListener('resize', initHeights);
+        initHeights();
+    })();
+    </script>
+</body>
+</html>
